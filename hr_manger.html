@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الموارد البشرية | Techmind-Program</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        tech: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        },
+                        hr: {
+                            50: '#fdf4ff',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            900: '#701a75'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        /* Smooth transitions */
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+
+        /* Excel-like Table Styles */
+        .excel-table th, .excel-table td {
+            min-width: 120px;
+            outline: none;
+        }
+        .excel-table td:focus {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+            box-shadow: inset 0 0 0 2px #22c55e;
+        }
+        .dark .excel-table td:focus {
+            background-color: #064e3b;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shadow-sm z-20">
+        <!-- Logo -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-200 dark:border-slate-700">
+            <i class="ph-fill ph-users-three text-3xl text-hr-600 dark:text-hr-500 ml-3"></i>
+            <div>
+                <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-hr-600 to-purple-500 leading-none">Techmind</h1>
+                <span class="text-xs text-slate-500 font-bold">بوابة الموارد البشرية</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <a href="#" onclick="switchTab('logs', this)" class="nav-item flex items-center gap-3 px-4 py-3 bg-hr-50 dark:bg-hr-900/30 text-hr-600 dark:text-hr-400 rounded-xl font-semibold transition">
+                <i class="ph ph-activity text-xl"></i>
+                سجل النشاطات (Live)
+            </a>
+            <a href="#" onclick="switchTab('workspace', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-table text-xl"></i>
+                مساحة العمل (جداول Excel)
+            </a>
+            <a href="#" onclick="switchTab('reports', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-file-text text-xl"></i>
+                إرسال تقرير للإدارة
+            </a>
+            <a href="#" onclick="switchTab('settings', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-gear text-xl"></i>
+                إعدادات الموظفين
+            </a>
+        </nav>
+
+        <!-- Logout -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl font-semibold transition">
+        <i class="ph ph-sign-out text-xl"></i>
+        تسجيل الخروج
+    </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- Top Header -->
+        <header class="h-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8 z-10 shadow-sm">
+            
+            <h2 class="text-2xl font-bold" id="page-title">سجل النشاطات</h2>
+
+            <div class="flex items-center gap-6">
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-hr-600 dark:hover:text-hr-400 transition text-2xl">
+                    <i class="ph ph-moon" id="theme-icon"></i>
+                </button>
+
+                <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+                <!-- Profile Info -->
+                <div class="flex items-center gap-3">
+                    <div class="text-left hidden md:block">
+                        <p class="font-bold text-sm leading-tight">سارة محمد</p>
+                        <p class="text-xs text-slate-500">مدير الموارد البشرية (HR)</p>
+                    </div>
+                    <div class="w-10 h-10 bg-hr-100 dark:bg-hr-900 text-hr-600 dark:text-hr-400 rounded-full flex items-center justify-center border-2 border-hr-500">
+                        <i class="ph-fill ph-user text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-8 bg-slate-50 dark:bg-slate-900 relative">
+            
+            <!-- TAB: ACTIVITY LOGS -->
+            <div id="tab-logs" class="tab-section block transition-opacity duration-300">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold">المراقبة المباشرة للنظام</h3>
+                        <p class="text-sm text-slate-500">سجل يوضح كافة العمليات التي تتم من قبل الموظفين والإدارة.</p>
+                    </div>
+                    <button onclick="clearLogs()" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2">
+                        <i class="ph ph-trash"></i> مسح السجل
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div class="p-0">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700 text-sm text-slate-500">
+                                    <th class="p-4 font-bold">الوقت</th>
+                                    <th class="p-4 font-bold">المستخدم</th>
+                                    <th class="p-4 font-bold">نوع النشاط</th>
+                                    <th class="p-4 font-bold">التفاصيل</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-table-body" class="text-sm">
+                                <tr>
+                                    <td colspan="4" class="p-8 text-center text-slate-400">
+                                        <i class="ph-fill ph-clock-counter-clockwise text-4xl mb-2 block"></i>
+                                        بانتظار بدء الأنشطة في النظام...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: EXCEL WORKSPACE -->
+            <div id="tab-workspace" class="tab-section hidden transition-opacity duration-300">
+                
+                <div class="mb-6 flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i class="ph-fill ph-table text-green-500"></i> مساحة العمل التفاعلية
+                        </h3>
+                        <p class="text-sm text-slate-500">قم بإنشاء وتعديل الجداول بحرية كأنك تستخدم برنامج Excel.</p>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button onclick="addRow()" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-hr-500 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 transition flex items-center gap-2">
+                            <i class="ph ph-rows"></i> إضافة صف
+                        </button>
+                        <button onclick="addColumn()" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-hr-500 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 transition flex items-center gap-2">
+                            <i class="ph ph-columns"></i> إضافة عمود
+                        </button>
+                        <button onclick="exportToExcel()" class="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold transition shadow-lg shadow-green-500/30 flex items-center gap-2">
+                            <i class="ph ph-file-xls"></i> تصدير لـ Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Excel Table Container -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-x-auto p-4">
+                    <p class="text-xs text-slate-400 mb-3"><i class="ph ph-info"></i> نصيحة: انقر على أي خلية أو عنوان لبدء الكتابة والتعديل مباشرة.</p>
+                    
+                    <table id="dynamic-excel" class="w-full text-right border-collapse excel-table bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                <th contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 font-bold">العمود الأول</th>
+                                <th contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 font-bold">العمود الثاني</th>
+                                <th contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 font-bold">العمود الثالث</th>
+                            </tr>
+                        </thead>
+                        <tbody id="excel-body">
+                            <!-- Empty Initial Row -->
+                            <tr>
+                                <td contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 text-sm">&nbsp;</td>
+                                <td contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 text-sm">&nbsp;</td>
+                                <td contenteditable="true" class="border border-slate-300 dark:border-slate-600 p-3 text-sm">&nbsp;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: SEND REPORT -->
+            <div id="tab-reports" class="tab-section hidden transition-opacity duration-300">
+                <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-8">
+                    
+                    <div class="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100 dark:border-slate-700">
+                        <div class="w-14 h-14 bg-hr-50 dark:bg-hr-900/30 text-hr-600 flex items-center justify-center rounded-2xl">
+                            <i class="ph-fill ph-paper-plane-tilt text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">رفع تقرير للإدارة العليا</h3>
+                            <p class="text-sm text-slate-500">قم بتعبئة النموذج لإرسال تقرير شامل وملخص للمدير.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">عنوان التقرير</label>
+                                <input type="text" id="rep-title" placeholder="مثال: تقرير الرواتب لشهر مايو" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-hr-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">تصنيف التقرير</label>
+                                <select id="rep-type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-hr-500 transition">
+                                    <option>تقييم أداء وحضور</option>
+                                    <option>تقرير مالي / رواتب</option>
+                                    <option>مشاكل ومقترحات</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-2">ملخص مالي / تقييم رقمي (اختياري)</label>
+                            <div class="flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-hr-500 transition">
+                                <span class="bg-slate-100 dark:bg-slate-800 px-4 py-3 border-l border-slate-200 dark:border-slate-700 text-slate-500 font-bold">$</span>
+                                <input type="number" id="rep-amount" placeholder="إجمالي الرواتب أو المبالغ المرتبطة بالتقرير" class="w-full bg-transparent p-3 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-2">تفاصيل التقرير</label>
+                            <textarea id="rep-details" rows="6" placeholder="اكتب التفاصيل والملاحظات التي تود إيصالها للمدير هنا..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 outline-none focus:border-hr-500 transition resize-none"></textarea>
+                        </div>
+
+                        <div class="pt-4 flex justify-end">
+                            <button onclick="sendReportToAdmin()" class="px-8 py-3 bg-hr-600 hover:bg-hr-700 text-white rounded-xl font-bold transition shadow-lg shadow-hr-500/30 flex items-center gap-2">
+                                <i class="ph-bold ph-check"></i> إرسال التقرير للمدير
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: SETTINGS (Placeholder) -->
+            <div id="tab-settings" class="tab-section hidden transition-opacity duration-300">
+                <div class="flex flex-col items-center justify-center py-20 text-slate-400">
+                    <i class="ph-fill ph-gear text-6xl mb-3"></i>
+                    <p class="font-bold text-lg text-slate-500">إعدادات النظام</p>
+                    <p class="text-sm mt-1">سيتم ربط هذا القسم بقاعدة بيانات الموظفين لاحقاً.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // --- Custom Toast Notification ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-hr-600');
+            let icon = type === 'success' ? 'ph-check-circle' : (type === 'error' ? 'ph-warning-circle' : 'ph-info');
+
+            toast.className = `flex items-center gap-3 px-5 py-3 ${bg} text-white rounded-xl shadow-lg transform translate-y-10 opacity-0 transition-all duration-300 z-50`;
+            toast.innerHTML = `<i class="ph ${icon} text-xl"></i> <span class="text-sm font-bold">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // --- Theme Toggle ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.classList.replace('ph-sun', 'ph-moon');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.classList.replace('ph-moon', 'ph-sun');
+            }
+        }
+
+        // --- Tab Switching Logic ---
+        function switchTab(tabId, element) {
+            const tabs = document.querySelectorAll('.tab-section');
+            tabs.forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+
+            const targetTab = document.getElementById('tab-' + tabId);
+            if(targetTab) {
+                targetTab.classList.remove('hidden');
+                targetTab.classList.add('block');
+            }
+
+            const titles = {
+                'logs': 'سجل النشاطات',
+                'workspace': 'مساحة العمل (Excel)',
+                'reports': 'إرسال تقرير للإدارة',
+                'settings': 'إعدادات الموظفين'
+            };
+            document.getElementById('page-title').innerText = titles[tabId] || 'لوحة التحكم';
+
+            const navItems = document.querySelectorAll('.nav-item');
+            const inactiveClass = "nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition";
+            const activeClass = "nav-item flex items-center gap-3 px-4 py-3 bg-hr-50 dark:bg-hr-900/30 text-hr-600 dark:text-hr-400 rounded-xl font-semibold transition";
+            
+            navItems.forEach(nav => { nav.className = inactiveClass; });
+            if(element) { element.className = activeClass; }
+        }
+
+        // --- Dynamic Excel Table Logic ---
+        function addRow() {
+            const table = document.getElementById('dynamic-excel');
+            const tbody = document.getElementById('excel-body');
+            const colCount = table.rows[0].cells.length;
+            const newRow = tbody.insertRow();
+            
+            for(let i = 0; i < colCount; i++) {
+                const cell = newRow.insertCell(i);
+                cell.contentEditable = "true";
+                cell.className = "border border-slate-300 dark:border-slate-600 p-3 text-sm";
+                // Add tiny visual feedback on focus
+                cell.addEventListener('focus', function() {
+                    if(this.innerText.trim() === "") this.innerHTML = "&nbsp;"; 
+                });
+            }
+            showToast("تمت إضافة صف جديد بأسفل الجدول", "success");
+        }
+
+        function addColumn() {
+            const table = document.getElementById('dynamic-excel');
+            
+            // Add Header
+            const theadTr = table.getElementsByTagName('thead')[0].rows[0];
+            const newTh = document.createElement('th');
+            newTh.contentEditable = "true";
+            newTh.innerText = "عمود جديد";
+            newTh.className = "border border-slate-300 dark:border-slate-600 p-3 font-bold bg-slate-200 dark:bg-slate-700 text-hr-600 dark:text-hr-400";
+            theadTr.appendChild(newTh);
+
+            // Add Cells to Body
+            const tbody = document.getElementById('excel-body');
+            for(let i = 0; i < tbody.rows.length; i++) {
+                const newCell = tbody.rows[i].insertCell(-1);
+                newCell.contentEditable = "true";
+                newCell.className = "border border-slate-300 dark:border-slate-600 p-3 text-sm";
+            }
+            showToast("تمت إضافة عمود جديد لليسار", "success");
+        }
+
+        // --- Export to Excel using SheetJS ---
+        function exportToExcel() {
+            const table = document.getElementById('dynamic-excel');
+            // Create a new workbook
+            const wb = XLSX.utils.table_to_book(table, {sheet: "Techmind_HR_Data"});
+            
+            // Generate Excel file and trigger download
+            XLSX.writeFile(wb, 'Techmind_HR_Report.xlsx');
+            showToast("تم تصدير الجدول كملف Excel بنجاح!", "success");
+        }
+
+        // --- Report Sending Logic ---
+        function sendReportToAdmin() {
+            const title = document.getElementById('rep-title').value;
+            const details = document.getElementById('rep-details').value;
+
+            if(title.trim() === "" || details.trim() === "") {
+                showToast("يرجى تعبئة عنوان وتفاصيل التقرير على الأقل", "error");
+                return;
+            }
+
+            showToast("تم تشفير وإرسال التقرير للإدارة العليا بنجاح", "success");
+            
+            // Reset Form
+            document.getElementById('rep-title').value = "";
+            document.getElementById('rep-amount').value = "";
+            document.getElementById('rep-details').value = "";
+        }
+// --- Logout Logic ---
+function logout() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.replace("/");
+}
+        // --- Clear Logs ---
+        function clearLogs() {
+            document.getElementById('activity-table-body').innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-8 text-center text-slate-400">
+                        <i class="ph-fill ph-clock-counter-clockwise text-4xl mb-2 block"></i>
+                        لا توجد نشاطات مسجلة حالياً
+                    </td>
+                </tr>
+            `;
+            showToast("تم مسح السجل بنجاح", "success");
+        }
+    </script>
+</body>
+</html>

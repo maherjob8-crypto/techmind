@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة | Techmind-Program</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        admin: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        
+        /* Mobile sidebar transition */
+        .sidebar-transition { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans h-screen flex overflow-hidden">
+
+    <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden md:hidden opacity-0 transition-opacity duration-300"></div>
+
+    <aside id="sidebar" class="w-64 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shadow-xl z-40 fixed inset-y-0 right-0 transform translate-x-full md:relative md:translate-x-0 sidebar-transition">
+        <!-- Logo -->
+        <div class="h-20 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3">
+                <i class="ph-fill ph-shield-check text-3xl text-admin-600 dark:text-admin-500"></i>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-admin-600 to-blue-500 leading-none">Techmind</h1>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Admin Portal</span>
+                </div>
+            </div>
+            <!-- Close button for mobile -->
+            <button onclick="toggleSidebar()" class="md:hidden text-slate-500 hover:text-red-500 text-2xl">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <a href="#" onclick="switchTab('overview', this)" class="nav-item flex items-center gap-3 px-4 py-3 bg-admin-50 dark:bg-admin-900/30 text-admin-600 dark:text-admin-400 rounded-xl font-semibold transition">
+                <i class="ph ph-squares-four text-xl"></i>
+                نظرة عامة
+            </a>
+            <a href="#" onclick="switchTab('employees', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-user-plus text-xl"></i>
+                إدارة الموظفين
+            </a>
+            <a href="#" onclick="switchTab('projects', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-briefcase text-xl"></i>
+                المشاريع والموافقات
+            </a>
+            <!-- تمت إضافة تبويب الرواتب هنا -->
+            <a href="#" onclick="switchTab('salaries', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-wallet text-xl"></i>
+                الرواتب والمكافآت
+            </a>
+            <a href="#" onclick="switchTab('communications', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition relative">
+                <i class="ph ph-broadcast text-xl"></i>
+                الإشعارات والتقارير
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full"></span>
+            </a>
+        </nav>
+
+        <!-- System Status & Logout -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-2 px-4 py-2 mb-2 text-xs font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                السيرفر متصل (Linux IP)
+            </div>
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl font-semibold transition">
+         <i class="ph ph-sign-out text-xl"></i>
+    تسجيل الخروج
+    </button>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden w-full">
+        
+        <!-- Top Header -->
+        <header class="h-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-4 md:px-8 z-20 shadow-sm">
+            
+            <div class="flex items-center gap-4">
+                <!-- Hamburger Menu (Mobile) -->
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-500 hover:text-admin-600 transition text-2xl">
+                    <i class="ph ph-list"></i>
+                </button>
+                <h2 class="text-xl md:text-2xl font-bold" id="page-title">اللوحة الرئيسية</h2>
+            </div>
+
+            <div class="flex items-center gap-4 md:gap-6">
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-admin-600 dark:hover:text-admin-400 transition text-2xl">
+                    <i class="ph ph-moon" id="theme-icon"></i>
+                </button>
+
+                <div class="h-8 w-px bg-slate-200 dark:bg-slate-700 hidden md:block"></div>
+
+                <!-- Admin Profile -->
+                <div class="flex items-center gap-3">
+                    <div class="text-left hidden md:block">
+                        <p class="font-bold text-sm leading-tight text-admin-600 dark:text-admin-400">المدير العام</p>
+                        <p class="text-xs text-slate-500">صلاحيات كاملة</p>
+                    </div>
+                    <div class="w-10 h-10 bg-admin-100 dark:bg-admin-900 text-admin-600 dark:text-admin-400 rounded-xl flex items-center justify-center border-2 border-admin-500">
+                        <i class="ph-fill ph-crown text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-8 bg-slate-50 dark:bg-slate-900">
+            
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-overview" class="tab-section block transition-opacity duration-300">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+                    <!-- Stat Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 text-blue-500 rounded-xl flex items-center justify-center text-2xl"><i class="ph-fill ph-users"></i></div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold mb-1">الموظفين النشطين</p>
+                            <h3 class="text-2xl font-bold">0</h3>
+                        </div>
+                    </div>
+                    <!-- Stat Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-admin-50 dark:bg-admin-900/30 text-admin-500 rounded-xl flex items-center justify-center text-2xl"><i class="ph-fill ph-briefcase"></i></div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold mb-1">المشاريع المعروضة</p>
+                            <h3 class="text-2xl font-bold">0</h3>
+                        </div>
+                    </div>
+                    <!-- Stat Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-amber-50 dark:bg-amber-900/30 text-amber-500 rounded-xl flex items-center justify-center text-2xl"><i class="ph-fill ph-clock-countdown"></i></div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold mb-1">طلبات معلقة</p>
+                            <h3 class="text-2xl font-bold">0</h3>
+                        </div>
+                    </div>
+                    <!-- Stat Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple-50 dark:bg-purple-900/30 text-purple-500 rounded-xl flex items-center justify-center text-2xl"><i class="ph-fill ph-file-text"></i></div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold mb-1">تقارير الموارد</p>
+                            <h3 class="text-2xl font-bold">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-6 text-center text-slate-500">
+                    <i class="ph-fill ph-chart-line-up text-6xl mb-4 text-slate-300 dark:text-slate-600"></i>
+                    <h3 class="text-lg font-bold">النظام جاهز ونظيف</h3>
+                    <p class="text-sm mt-1">لا توجد بيانات حالية لعرضها في الرسوم البيانية. ابدأ بإضافة الموظفين والمشاريع.</p>
+                </div>
+            </div>
+
+            <div id="tab-employees" class="tab-section hidden transition-opacity duration-300">
+                <div class="max-w-4xl mx-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    
+                    <div class="bg-admin-50 dark:bg-admin-900/20 p-6 md:p-8 border-b border-slate-100 dark:border-slate-700 flex flex-col md:flex-row items-center gap-4">
+                        <div class="w-16 h-16 bg-white dark:bg-slate-800 text-admin-600 rounded-2xl flex items-center justify-center shadow-sm">
+                            <i class="ph-fill ph-user-plus text-3xl"></i>
+                        </div>
+                        <div class="text-center md:text-right">
+                            <h3 class="text-xl font-bold">إنشاء حساب موظف جديد</h3>
+                            <p class="text-sm text-slate-500 mt-1">سيتم إنشاء حساب للموظف وإصدار بيانات تسجيل الدخول الخاصة به.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 md:p-8 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Name -->
+                            <div>
+                                <label class="block text-sm font-bold mb-2">الاسم الثلاثي للموظف <span class="text-red-500">*</span></label>
+                                <input type="text" id="emp-name" placeholder="مثال: أحمد خالد سعيد" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                            </div>
+                            <!-- Specialization -->
+                            <div>
+                                <label class="block text-sm font-bold mb-2">الاختصاص / المسمى الوظيفي <span class="text-red-500">*</span></label>
+                                <input type="text" id="emp-spec" placeholder="مثال: مطور واجهات أمامية" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                            </div>
+                            <!-- National ID -->
+                            <div>
+                                <label class="block text-sm font-bold mb-2">الرقم الوطني <span class="text-red-500">*</span></label>
+                                <input type="number" id="emp-nid" placeholder="أدخل الرقم الوطني" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition text-left" dir="ltr">
+                            </div>
+                            <!-- Address -->
+                            <div>
+                                <label class="block text-sm font-bold mb-2">مكان السكن التفصيلي <span class="text-red-500">*</span></label>
+                                <input type="text" id="emp-address" placeholder="المحافظة - المنطقة - الشارع" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+                            <button onclick="createEmployee()" class="w-full md:w-auto px-8 py-3 bg-admin-600 hover:bg-admin-700 text-white rounded-xl font-bold transition shadow-lg shadow-admin-500/30 flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-check"></i> إنشاء الحساب واعتماده
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credential Result Box (Hidden by default) -->
+                <div id="credential-box" class="max-w-4xl mx-auto mt-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-6 hidden">
+                    <h4 class="text-green-700 dark:text-green-400 font-bold flex items-center gap-2 mb-4">
+                        <i class="ph-fill ph-check-circle text-xl"></i> تم إنشاء الحساب بنجاح! يرجى تسليم هذه البيانات للموظف:
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-green-100 dark:border-green-900/50">
+                            <span class="text-xs text-slate-500 block mb-1">اسم المستخدم (Login ID)</span>
+                            <span class="font-bold font-mono text-lg text-admin-600 dark:text-admin-400" id="gen-username">--</span>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-green-100 dark:border-green-900/50">
+                            <span class="text-xs text-slate-500 block mb-1">كلمة المرور المؤقتة</span>
+                            <span class="font-bold font-mono text-lg text-admin-600 dark:text-admin-400" id="gen-password">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-projects" class="tab-section hidden transition-opacity duration-300">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Add Project -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6">
+                            <i class="ph-fill ph-plus-circle text-admin-500 text-xl"></i> طرح مشروع جديد
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">عنوان المشروع</label>
+                                <input type="text" id="proj-title" placeholder="مثال: تصميم واجهة لوحة التحكم" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">وصف ومتطلبات المشروع</label>
+                                <textarea id="proj-desc" rows="4" placeholder="اكتب تفاصيل المشروع والمطلوب إنجازه..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition resize-none"></textarea>
+                            </div>
+                            <button onclick="addProject()" class="w-full px-6 py-3 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl font-bold transition">
+                                نشر المشروع في لوحة الموظفين
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pending Approvals -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6 flex flex-col">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6 text-amber-600 dark:text-amber-500">
+                            <i class="ph-fill ph-clock-countdown text-xl"></i> طلبات الاستلام المعلقة
+                        </h3>
+                        
+                        <!-- Empty State for Approvals -->
+                        <div class="flex-1 flex flex-col items-center justify-center py-10 text-slate-400 text-center">
+                            <i class="ph-fill ph-check-square-offset text-6xl mb-3 opacity-50"></i>
+                            <p class="font-bold text-slate-500">لا توجد طلبات معلقة</p>
+                            <p class="text-sm mt-1">الطلبات التي يرسلها الموظفون لاستلام المشاريع ستظهر هنا للبت فيها.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="tab-communications" class="tab-section hidden transition-opacity duration-300">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Send Notification -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6">
+                            <i class="ph-fill ph-megaphone text-admin-500 text-xl"></i> إرسال إشعار للموظفين
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">نوع / مستلم الإشعار</label>
+                                <select id="notif-target" onchange="toggleEmployeeSelect()" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition mb-3">
+                                    <option value="all">إعلان عام للجميع 📢</option>
+                                    <option value="private">رسالة خاصة لموظف محدد 👤</option>
+                                </select>
+                                
+                                <!-- قائمة الموظفين (مخفية بشكل افتراضي وتظهر عند اختيار رسالة خاصة) -->
+                                <select id="notif-employee" class="hidden w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                                    <option value="" disabled selected>-- اختر الموظف --</option>
+                                    <option value="emp1">أحمد خالد سعيد (مطور واجهات)</option>
+                                    <option value="emp2">سارة محمد (HR)</option>
+                                    <option value="emp3">رامي عبد الله (مبرمج خلفية)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">الإيموجي (اختياري)</label>
+                                <input type="text" id="notif-emoji" placeholder="مثال: 🚀 أو ⚠️" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition text-xl" maxlength="2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">نص الإشعار</label>
+                                <textarea id="notif-text" rows="3" placeholder="اكتب الإشعار هنا للظهور في لوحات الموظفين..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition resize-none"></textarea>
+                            </div>
+                            <button onclick="sendNotification()" class="w-full px-6 py-3 bg-admin-600 hover:bg-admin-700 text-white rounded-xl font-bold transition shadow-lg shadow-admin-500/30 flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-paper-plane-right"></i> إرسال الإشعار
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inbox (Reports & Messages) -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6">
+                            <i class="ph-fill ph-tray text-admin-500 text-xl"></i> صندوق الوارد (تقارير ورسائل)
+                        </h3>
+                        
+                        <!-- Empty State for Inbox -->
+                        <div class="flex-1 flex flex-col items-center justify-center py-10 text-slate-400 text-center h-full">
+                            <i class="ph-fill ph-envelope-open text-6xl mb-3 opacity-50"></i>
+                            <p class="font-bold text-slate-500">صندوق الوارد فارغ</p>
+                            <p class="text-sm mt-1">التقارير الواردة من قسم الموارد البشرية (HR) أو رسائل الموظفين ستظهر هنا.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 5: SALARIES & BONUSES (New Tab) -->
+            <div id="tab-salaries" class="tab-section hidden transition-opacity duration-300">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Add Finance Record -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6">
+                            <i class="ph-fill ph-currency-dollar text-admin-500 text-xl"></i> إضافة حركة مالية
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">الموظف</label>
+                                <select id="finance-emp" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                                    <option value="" disabled selected>-- اختر الموظف --</option>
+                                    <option value="emp1">أحمد خالد سعيد</option>
+                                    <option value="emp2">سارة محمد</option>
+                                    <option value="emp3">رامي عبد الله</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">نوع الحركة</label>
+                                    <select id="finance-type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition">
+                                        <option value="salary">راتب أساسي</option>
+                                        <option value="bonus">مكافأة / حافز</option>
+                                        <option value="deduction">خصم / عقوبة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">المبلغ ($)</label>
+                                    <input type="number" id="finance-amount" placeholder="مثال: 150" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition" dir="ltr">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">السبب / الملاحظات</label>
+                                <textarea id="finance-note" rows="2" placeholder="اكتب سبب المكافأة أو الخصم هنا..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-admin-500 transition resize-none"></textarea>
+                            </div>
+                            <button onclick="addFinanceRecord()" class="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition shadow-lg shadow-green-500/30 flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-check-circle"></i> اعتماد وتسجيل
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Records History -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm p-6 flex flex-col">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6 text-slate-700 dark:text-slate-300">
+                            <i class="ph-fill ph-receipt text-xl"></i> السجل المالي الأخير
+                        </h3>
+                        
+                        <div class="flex-1 flex flex-col items-center justify-center py-10 text-slate-400 text-center">
+                            <i class="ph-fill ph-wallet text-6xl mb-3 opacity-50"></i>
+                            <p class="font-bold text-slate-500">لا توجد حركات مالية مسجلة</p>
+                            <p class="text-sm mt-1">الرواتب والمكافآت التي يتم صرفها للموظفين ستظهر هنا تباعاً.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-6 left-6 md:left-auto md:right-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // --- Custom Toast Notification ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-admin-600');
+            let icon = type === 'success' ? 'ph-check-circle' : (type === 'error' ? 'ph-warning-circle' : 'ph-info');
+
+            toast.className = `flex items-center gap-3 px-5 py-3 ${bg} text-white rounded-xl shadow-lg transform translate-y-10 opacity-0 transition-all duration-300 z-50`;
+            toast.innerHTML = `<i class="ph ${icon} text-xl"></i> <span class="text-sm font-bold">${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- Theme Toggle ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.classList.replace('ph-sun', 'ph-moon');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.classList.replace('ph-moon', 'ph-sun');
+            }
+        }
+
+        // --- Mobile Sidebar Toggle ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // --- Tab Switching Logic ---
+        function switchTab(tabId, element) {
+            const tabs = document.querySelectorAll('.tab-section');
+            tabs.forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+
+            const targetTab = document.getElementById('tab-' + tabId);
+            if(targetTab) {
+                targetTab.classList.remove('hidden');
+                targetTab.classList.add('block');
+            }
+
+            const titles = {
+                'overview': 'اللوحة الرئيسية',
+                'employees': 'إدارة الموظفين',
+                'projects': 'المشاريع والموافقات',
+                'salaries': 'الرواتب والمكافآت',
+                'communications': 'الإشعارات والتقارير'
+            };
+            document.getElementById('page-title').innerText = titles[tabId] || 'اللوحة الرئيسية';
+
+            const navItems = document.querySelectorAll('.nav-item');
+            const inactiveClass = "nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition relative";
+            const activeClass = "nav-item flex items-center gap-3 px-4 py-3 bg-admin-50 dark:bg-admin-900/30 text-admin-600 dark:text-admin-400 rounded-xl font-semibold transition relative";
+            
+            navItems.forEach(nav => {
+                // Keep the notification dot if it exists
+                let dot = nav.innerHTML.includes('bg-red-500') ? '<span class="absolute left-4 top-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full"></span>' : '';
+                nav.className = inactiveClass;
+            });
+            if(element) { element.className = activeClass; }
+
+            // Close mobile sidebar if open
+            if(window.innerWidth < 768) { toggleSidebar(); }
+        }
+        function logout() {
+    // 1. مسح التخزين المحلي (إن وجد)
+    localStorage.clear();
+    sessionStorage.clear();
+    
+    // 2. توجيه المستخدم للصفحة الرئيسية مع استبدال الهيستوري (لمنع العودة بالزر الخلفي)
+    window.location.replace("/");
+}
+
+        // --- Admin Specific Actions ---
+
+        function createEmployee() {
+            const name = document.getElementById('emp-name').value;
+            const spec = document.getElementById('emp-spec').value;
+            const nid = document.getElementById('emp-nid').value;
+            const address = document.getElementById('emp-address').value;
+
+            if(!name || !spec || !nid || !address) {
+                return showToast("يرجى تعبئة جميع الحقول المطلوبة الأساسية", "error");
+            }
+            if(nid.length < 5) {
+                return showToast("الرقم الوطني غير صحيح", "error");
+            }
+
+            // Generate Fake Credentials
+            const randomId = Math.floor(1000 + Math.random() * 9000);
+            const username = `emp_${randomId}`;
+            const password = Math.random().toString(36).slice(-8);
+
+            document.getElementById('gen-username').innerText = username;
+            document.getElementById('gen-password').innerText = password;
+            document.getElementById('credential-box').classList.remove('hidden');
+
+            showToast("تم إنشاء حساب الموظف وتسجيله في قاعدة البيانات بنجاح", "success");
+
+            // Clear Form
+            document.getElementById('emp-name').value = '';
+            document.getElementById('emp-spec').value = '';
+            document.getElementById('emp-nid').value = '';
+            document.getElementById('emp-address').value = '';
+        }
+
+        function addProject() {
+            const title = document.getElementById('proj-title').value;
+            const desc = document.getElementById('proj-desc').value;
+
+            if(!title || !desc) {
+                return showToast("يرجى كتابة عنوان ووصف المشروع", "error");
+            }
+
+            showToast("تم إضافة المشروع وسيطهر الآن في لوحات الموظفين", "success");
+            document.getElementById('proj-title').value = '';
+            document.getElementById('proj-desc').value = '';
+        }
+
+        // Logic for Notification Employee Dropdown
+        function toggleEmployeeSelect() {
+            const targetType = document.getElementById('notif-target').value;
+            const empSelect = document.getElementById('notif-employee');
+            
+            if (targetType === 'private') {
+                empSelect.classList.remove('hidden');
+            } else {
+                empSelect.classList.add('hidden');
+                empSelect.value = ""; // reset selection
+            }
+        }
+
+        function sendNotification() {
+            const type = document.getElementById('notif-target').value;
+            const employee = document.getElementById('notif-employee').value;
+            const text = document.getElementById('notif-text').value;
+
+            if(!text) {
+                return showToast("لا يمكن إرسال إشعار فارغ", "error");
+            }
+            if(type === 'private' && !employee) {
+                return showToast("يرجى تحديد الموظف المطلوب", "error");
+            }
+
+            showToast("تم بث الإشعار بنجاح", "success");
+            document.getElementById('notif-text').value = '';
+            document.getElementById('notif-emoji').value = '';
+            
+            // Reset dropdowns
+            document.getElementById('notif-target').value = 'all';
+            toggleEmployeeSelect();
+        }
+
+        function addFinanceRecord() {
+            const emp = document.getElementById('finance-emp').value;
+            const amount = document.getElementById('finance-amount').value;
+            
+            if(!emp) {
+                return showToast("يرجى اختيار الموظف أولاً", "error");
+            }
+            if(!amount || amount <= 0) {
+                return showToast("يرجى إدخال مبلغ صحيح", "error");
+            }
+
+            showToast("تم تسجيل الحركة المالية وإضافتها لرصيد الموظف", "success");
+            
+            // Reset Form
+            document.getElementById('finance-emp').value = '';
+            document.getElementById('finance-type').value = 'salary';
+            document.getElementById('finance-amount').value = '';
+            document.getElementById('finance-note').value = '';
+        }
+
+    </script>
+</body>
+</html>

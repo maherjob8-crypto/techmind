@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | Techmind-Program</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus, 
+        input:-webkit-autofill:active{
+            -webkit-box-shadow: 0 0 0 30px white inset !important;
+        }
+        .dark input:-webkit-autofill,
+        .dark input:-webkit-autofill:hover, 
+        .dark input:-webkit-autofill:focus, 
+        .dark input:-webkit-autofill:active{
+            -webkit-box-shadow: 0 0 0 30px #0f172a inset !important;
+            -webkit-text-fill-color: white !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+    <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-brand-500/10 dark:bg-brand-500/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <button onclick="toggleTheme()" class="absolute top-6 left-6 w-10 h-10 bg-white dark:bg-slate-800 text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 rounded-full flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 transition z-20">
+        <i class="ph ph-moon text-xl" id="theme-icon"></i>
+    </button>
+
+    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl border border-slate-100 dark:border-slate-700/50 p-8 sm:p-10 relative z-10 transform transition-all duration-500 hover:shadow-brand-500/10">
+        
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-brand-50 dark:bg-slate-900/50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-brand-100 dark:border-slate-700">
+                <i class="ph-fill ph-shield-check text-4xl text-brand-600 dark:text-brand-500"></i>
+            </div>
+            <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-brand-600 to-blue-500 mb-2">Techmind-Program</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">بوابة الدخول الموحدة للموظفين والإدارة</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-5">
+            
+            <div id="error-box" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 text-red-600 dark:text-red-400 text-sm font-bold p-3 rounded-xl flex items-center gap-2 transition-all">
+                <i class="ph-fill ph-warning-circle text-lg"></i>
+                <span id="error-msg">بيانات الدخول غير صحيحة</span>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">اسم المستخدم أو الإيميل</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                        <i class="ph-fill ph-user text-lg"></i>
+                    </div>
+                    <input type="text" id="username" required placeholder="أدخل اسم المستخدم الخاص بك" 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl py-3 pr-10 pl-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition text-left" dir="ltr" autocomplete="off">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">كلمة المرور</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                        <i class="ph-fill ph-lock-key text-lg"></i>
+                    </div>
+                    <input type="password" id="password" required placeholder="••••••••" 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl py-3 pr-10 pl-10 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition text-left" dir="ltr">
+                    
+                    <button type="button" onclick="togglePassword()" class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                        <i class="ph-fill ph-eye" id="eye-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mt-2 mb-6">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 dark:bg-slate-900 dark:border-slate-700">
+                    <span class="text-sm text-slate-500 dark:text-slate-400">تذكرني</span>
+                </label>
+                <a href="#" onclick="showForgotPassword()" class="text-sm text-brand-600 dark:text-brand-400 hover:underline font-bold">نسيت كلمة المرور؟</a>
+            </div>
+
+            <button type="submit" id="login-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2 relative overflow-hidden">
+                <span id="btn-text">تسجيل الدخول للنظام</span>
+                <i class="ph-bold ph-sign-in" id="btn-icon"></i>
+                <i class="ph-bold ph-spinner animate-spin hidden absolute" id="btn-spinner"></i>
+            </button>
+        </form>
+        
+        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 flex justify-center items-center gap-2 text-xs text-slate-400 font-bold uppercase tracking-wider">
+            <i class="ph-fill ph-lock text-sm"></i>
+            اتصال محمي ومشفّر
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.classList.replace('ph-sun', 'ph-moon');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.classList.replace('ph-moon', 'ph-sun');
+            }
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('ph-eye', 'ph-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        }
+
+        function showForgotPassword() {
+            const errBox = document.getElementById('error-box');
+            const errMsg = document.getElementById('error-msg');
+            errBox.classList.remove('hidden', 'bg-red-50', 'text-red-600', 'border-red-200');
+            errBox.classList.add('bg-blue-50', 'text-blue-600', 'border-blue-200', 'dark:bg-blue-900/20', 'dark:border-blue-800/50');
+            errBox.querySelector('i').className = 'ph-fill ph-info text-lg';
+            errMsg.innerText = "يرجى مراجعة قسم الموارد البشرية لإعادة تعيين كلمة المرور.";
+        }
+
+        // تم ربط هذه الدالة بالسيرفر (API)
+        async function handleLogin(event) {
+            event.preventDefault(); 
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            const spinner = document.getElementById('btn-spinner');
+            const errBox = document.getElementById('error-box');
+
+            errBox.classList.add('hidden');
+            if (!username || !password) return;
+
+            btn.disabled = true;
+            btnText.classList.add('opacity-0');
+            btnIcon.classList.add('opacity-0');
+            spinner.classList.remove('hidden');
+
+            try {
+                // إرسال الطلب للباك إند (FastAPI)
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password })
+                });
+
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    // السيرفر هو من يخبرنا باسم الصفحة التي يجب التحويل إليها
+                    window.location.href = data.redirect;
+                } else {
+                    // إظهار رسالة الخطأ القادمة من السيرفر
+                    errBox.classList.remove('hidden', 'bg-blue-50', 'text-blue-600', 'border-blue-200', 'dark:bg-blue-900/20', 'dark:border-blue-800/50');
+                    errBox.classList.add('bg-red-50', 'text-red-600', 'border-red-200');
+                    errBox.querySelector('i').className = 'ph-fill ph-warning-circle text-lg';
+                    document.getElementById('error-msg').innerText = data.detail;
+                }
+            } catch (error) {
+                errBox.classList.remove('hidden');
+                document.getElementById('error-msg').innerText = "حدث خطأ في الاتصال بالسيرفر";
+            } finally {
+                btn.disabled = false;
+                btnText.classList.remove('opacity-0');
+                btnIcon.classList.remove('opacity-0');
+                spinner.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

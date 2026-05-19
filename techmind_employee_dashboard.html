@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الموظف | Techmind-Program</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        tech: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        /* Smooth transitions */
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shadow-sm z-20">
+        <!-- Logo -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-200 dark:border-slate-700">
+            <i class="ph-fill ph-code text-3xl text-tech-600 dark:text-tech-500 ml-3"></i>
+            <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-tech-600 to-blue-500">Techmind</h1>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <a href="#" onclick="switchTab('dashboard', this)" class="nav-item flex items-center gap-3 px-4 py-3 bg-tech-50 dark:bg-tech-900/30 text-tech-600 dark:text-tech-400 rounded-xl font-semibold transition">
+                <i class="ph ph-squares-four text-xl"></i>
+                لوحة القيادة
+            </a>
+            <a href="#" onclick="switchTab('projects', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-folder-open text-xl"></i>
+                مشاريعي
+            </a>
+            <a href="#" onclick="switchTab('leaves', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-calendar-blank text-xl"></i>
+                الإجازات والمغادرات
+            </a>
+            <a href="#" onclick="switchTab('files', this)" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition">
+                <i class="ph ph-folders text-xl"></i>
+                ملفات الشركة
+            </a>
+        </nav>
+
+        <!-- Logout -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl font-semibold transition">
+            <i class="ph ph-sign-out text-xl"></i>
+            تسجيل الخروج
+        </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- Top Header -->
+        <header class="h-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8 z-10 shadow-sm">
+            
+            <h2 class="text-2xl font-bold" id="page-title">نظرة عامة</h2>
+
+            <div class="flex items-center gap-6">
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-tech-600 dark:hover:text-tech-400 transition text-2xl">
+                    <i class="ph ph-moon" id="theme-icon"></i>
+                </button>
+
+                <!-- Notifications -->
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="relative text-slate-500 hover:text-tech-600 transition text-2xl">
+                        <i class="ph ph-bell"></i>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-slate-800"></span>
+                    </button>
+                    
+                    <!-- Notif Dropdown -->
+                    <div id="notif-dropdown" class="hidden absolute top-10 left-0 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transform transition-all">
+                        <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                            <h3 class="font-bold">الإشعارات</h3>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto" id="notifications-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+                <!-- Profile Info -->
+                <div class="flex items-center gap-3">
+                    <div class="text-left hidden md:block">
+                        <p class="font-bold text-sm leading-tight">أحمد سعيد</p>
+                        <p class="text-xs text-slate-500">مطور واجهات (Front-End)</p>
+                    </div>
+                    <label for="profile-upload" class="cursor-pointer relative group">
+                        <img id="profile-pic" src="https://placehold.co/150x150/0284c7/ffffff?text=AS" alt="Profile" class="w-10 h-10 rounded-full object-cover border-2 border-tech-500 group-hover:opacity-80 transition">
+                        <div class="absolute inset-0 bg-black/40 rounded-full hidden group-hover:flex items-center justify-center">
+                            <i class="ph ph-camera text-white text-xs"></i>
+                        </div>
+                    </label>
+                    <input type="file" id="profile-upload" class="hidden" accept="image/*" onchange="previewImage(event)">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-8 bg-slate-50 dark:bg-slate-900">
+            
+            <!-- TAB: DASHBOARD (Overview) -->
+            <div id="tab-dashboard" class="tab-section block transition-opacity duration-300">
+                <!-- Announcement Banner -->
+                <div class="mb-8 bg-gradient-to-r from-tech-600 to-blue-500 rounded-2xl p-6 text-white shadow-lg flex items-start gap-4">
+                    <div class="bg-white/20 p-3 rounded-xl backdrop-blur-sm">
+                        <i class="ph-fill ph-info text-3xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-1">مرحباً بك في نظام Techmind</h3>
+                        <p class="text-blue-50 text-sm">بانتظار أي إعلانات أو تحديثات إدارية جديدة من قبل الإدارة...</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Check-in Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col justify-center items-center text-center">
+                        <h3 class="font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="ph-fill ph-clock text-tech-500 text-2xl"></i>
+                            تسجيل الحضور اليومي
+                        </h3>
+                        <p class="text-sm text-slate-500 mb-4">التوقيت في سوريا: <span id="syria-time" class="font-bold text-tech-600 dark:text-tech-400 font-mono text-lg ml-1">--:--:--</span></p>
+                        <button id="btn-checkin" onclick="checkIn()" class="w-full bg-tech-600 hover:bg-tech-700 text-white py-3 rounded-xl font-bold transition shadow-lg shadow-tech-500/30">
+                            تسجيل الدخول (قبل 12 ظهراً)
+                        </button>
+                        <p id="checkin-status" class="hidden"></p>
+                    </div>
+
+                    <!-- Income Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <i class="ph-fill ph-wallet text-green-500 text-xl"></i>
+                            مدخولي الشهري
+                        </h3>
+                        <h2 class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">$0</h2>
+                        <p class="text-sm text-slate-500">سيتم تحديث الرصيد عند تسليم وإنجاز المشاريع الموكلة إليك.</p>
+                    </div>
+
+                    <!-- Leave Request -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold flex items-center gap-2 mb-4">
+                            <i class="ph-fill ph-calendar-plus text-purple-500 text-xl"></i>
+                            طلب إجازة / مغادرة سريع
+                        </h3>
+                        <input type="text" id="leave-reason" placeholder="سبب الإجازة (مثال: موعد طبي)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-purple-500 transition mb-3">
+                        <button onclick="requestLeave()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white py-2 rounded-xl text-sm font-bold transition">
+                            رفع الطلب للإدارة
+                        </button>
+                    </div>
+
+                    <!-- Admin Message -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold flex items-center gap-2 mb-4">
+                            <i class="ph-fill ph-envelope-simple text-amber-500 text-xl"></i>
+                            مراسلة الإدارة
+                        </h3>
+                        <textarea id="admin-message" rows="2" placeholder="اكتب رسالتك للإدارة هنا..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-amber-500 transition mb-3 resize-none"></textarea>
+                        <button onclick="sendMessage()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl text-sm font-bold transition">
+                            إرسال الرسالة
+                        </button>
+                    </div>
+                </div>
+            </div> <!-- End Dashboard Tab -->
+
+            <!-- TAB: MY PROJECTS -->
+            <div id="tab-projects" class="tab-section hidden transition-opacity duration-300">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+                        <i class="ph-fill ph-folder-open text-tech-500 text-xl"></i>
+                        مشاريعي الحالية والمنجزة
+                    </h3>
+                    <div class="flex flex-col items-center justify-center py-10 text-slate-400">
+                        <i class="ph-fill ph-folder-dashed text-6xl mb-3"></i>
+                        <p class="font-bold">لا يوجد مشاريع مسندة حالياً</p>
+                        <p class="text-sm mt-1">المشاريع التي يتم قبول استلامها ستظهر هنا.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: LEAVES -->
+            <div id="tab-leaves" class="tab-section hidden transition-opacity duration-300">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+                            <i class="ph-fill ph-calendar-plus text-purple-500 text-xl"></i>
+                            تقديم طلب إجازة / مغادرة
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">نوع الطلب</label>
+                                <select class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-purple-500 transition">
+                                    <option>إجازة سنوية</option>
+                                    <option>إجازة مرضية</option>
+                                    <option>مغادرة مبكرة</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2">تاريخ البداية</label>
+                                <input type="date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 outline-none focus:border-purple-500 transition text-slate-500">
+                            </div>
+                            <button onclick="showToast('تم رفع الطلب بنجاح، بانتظار موافقة الإدارة', 'success')" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold transition mt-2">
+                                إرسال الطلب للإدارة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+                            <i class="ph-fill ph-clock-counter-clockwise text-tech-500 text-xl"></i>
+                            سجل الطلبات السابقة
+                        </h3>
+                        <div class="flex flex-col items-center justify-center py-8 text-slate-400">
+                            <i class="ph-fill ph-calendar-blank text-5xl mb-3"></i>
+                            <p class="font-bold text-sm">لا يوجد طلبات سابقة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: FILES -->
+            <div id="tab-files" class="tab-section hidden transition-opacity duration-300">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+                        <i class="ph-fill ph-folders text-amber-500 text-xl"></i>
+                        مستندات وملفات الشركة المشتركة
+                    </h3>
+                    <div class="flex flex-col items-center justify-center py-10 text-slate-400">
+                        <i class="ph-fill ph-files text-6xl mb-3"></i>
+                        <p class="font-bold">لا يوجد ملفات مشتركة حالياً</p>
+                        <p class="text-sm mt-1">الملفات والمستندات التي تشاركها الإدارة ستظهر هنا.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-3xl p-8 shadow-2xl transform scale-95 transition-transform duration-300" id="confirm-box">
+            <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-tech-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="ph-fill ph-question text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-center mb-2">تأكيد استلام المشروع</h3>
+            <p class="text-center text-slate-500 dark:text-slate-400 mb-8" id="confirm-msg">هل أنت متأكد من رغبتك في إرسال طلب استلام هذا المشروع؟</p>
+            
+            <div class="flex gap-4">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">إلغاء</button>
+                <button id="confirm-btn-yes" class="flex-1 py-3 rounded-xl font-bold bg-tech-600 text-white hover:bg-tech-700 transition shadow-lg shadow-tech-500/30">نعم، أرسل الطلب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // --- Custom Toast Notification ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Colors based on type
+            let bg = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-tech-600');
+            let icon = type === 'success' ? 'ph-check-circle' : (type === 'error' ? 'ph-warning-circle' : 'ph-info');
+
+            toast.className = `flex items-center gap-3 px-5 py-3 ${bg} text-white rounded-xl shadow-lg transform translate-y-10 opacity-0 transition-all duration-300`;
+            toast.innerHTML = `<i class="ph ${icon} text-xl"></i> <span class="text-sm font-bold">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- Theme Toggle ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.classList.replace('ph-sun', 'ph-moon');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.classList.replace('ph-moon', 'ph-sun');
+            }
+        }
+
+        // --- Profile Image Preview ---
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('profile-pic').src = reader.result;
+            }
+            if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // --- Live Time (Damascus) ---
+        function updateSyriaTime() {
+            const options = { timeZone: 'Asia/Damascus', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const timeEl = document.getElementById('syria-time');
+            if (timeEl) {
+                timeEl.innerText = new Intl.DateTimeFormat('en-US', options).format(new Date());
+            }
+        }
+        setInterval(updateSyriaTime, 1000);
+        updateSyriaTime();
+
+        // --- Check-in Logic ---
+        function checkIn() {
+            const dateInSyria = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Damascus"}));
+            const hour = dateInSyria.getHours();
+            const btn = document.getElementById('btn-checkin');
+            const statusText = document.getElementById('checkin-status');
+
+            if (hour >= 9 && hour < 12) {
+                statusText.innerText = "تم تسجيل حضورك بنجاح ✅";
+                statusText.className = "text-center text-sm font-bold mt-3 text-green-600 dark:text-green-400 block";
+                btn.classList.replace('bg-tech-600', 'bg-slate-200');
+                btn.classList.add('text-slate-500', 'cursor-not-allowed', 'dark:bg-slate-700');
+                btn.disabled = true;
+                btn.innerHTML = `<i class="ph-fill ph-check-circle text-xl"></i> تم التسجيل`;
+                showToast("تم تسجيل الدخول بنجاح", "success");
+            } else if (hour < 9) {
+                statusText.innerText = "لم يبدأ وقت الدوام بعد (يبدأ 9:00 صباحاً) ⏳";
+                statusText.className = "text-center text-sm font-bold mt-3 text-amber-600 dark:text-amber-400 block";
+                showToast("لا يمكن تسجيل الحضور قبل الساعة 9 صباحاً", "error");
+            } else {
+                statusText.innerText = "تجاوزت الساعة 12 ظهراً ❌";
+                statusText.className = "text-center text-sm font-bold mt-3 text-red-600 dark:text-red-400 block";
+                showToast("عذراً، انتهى وقت تسجيل الحضور", "error");
+            }
+        }
+
+        // --- Custom Confirm Dialog for Projects ---
+        let currentProjectId = null;
+        function requestProjectDialog(id, title) {
+            currentProjectId = id;
+            document.getElementById('confirm-msg').innerText = `هل تريد إرسال طلب استلام لمشروع "${title}"؟`;
+            const modal = document.getElementById('confirm-modal');
+            const box = document.getElementById('confirm-box');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            const box = document.getElementById('confirm-box');
+            
+            modal.classList.add('opacity-0');
+            box.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        document.getElementById('confirm-btn-yes').addEventListener('click', function() {
+            if(currentProjectId) {
+                const btn = document.getElementById(`btn-proj-${currentProjectId}`);
+                btn.innerHTML = `<i class="ph-fill ph-clock text-lg"></i> بانتظار الموافقة`;
+                btn.className = "w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-500 rounded-xl font-bold cursor-not-allowed";
+                btn.disabled = true;
+                showToast("تم إرسال الطلب للإدارة بنجاح!", "success");
+                closeConfirmModal();
+            }
+        });
+
+        // --- Notifications Logic ---
+        const notificationsData = []; // قائمة الإشعارات فارغة كبداية
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            const list = document.getElementById('notifications-list');
+            
+            if(list.innerHTML.trim() === "") {
+                if(notificationsData.length === 0) {
+                    list.innerHTML = `
+                        <div class="p-6 text-center text-slate-400">
+                            <i class="ph-fill ph-bell-slash text-4xl mb-2"></i>
+                            <p class="text-sm font-bold">لا يوجد إشعارات جديدة</p>
+                        </div>
+                    `;
+                } else {
+                    notificationsData.forEach(notif => {
+                        list.innerHTML += `
+                            <div class="p-4 border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition cursor-pointer flex gap-3">
+                                <i class="ph-fill ${notif.icon} ${notif.color} text-2xl mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-semibold">${notif.text}</p>
+                                    <span class="text-xs text-slate-400 mt-1 block">${notif.date}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            }
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('notif-dropdown');
+            const bell = document.querySelector('.ph-bell').parentElement;
+            if(!dropdown.contains(e.target) && !bell.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // --- Update Progress ---
+        function updateProgress() {
+            const val = document.getElementById('progress-input').value;
+            if(val >= 0 && val <= 100 && val !== "") {
+                document.getElementById('progress-bar').style.width = val + "%";
+                document.getElementById('progress-text').innerText = val + "%";
+                document.getElementById('progress-input').value = "";
+                showToast("تم تحديث النسبة بنجاح", "success");
+            } else {
+                showToast("يرجى إدخال نسبة بين 0 و 100", "error");
+            }
+        }
+
+        // --- Messaging & Leave ---
+        function sendMessage() {
+            const msg = document.getElementById('admin-message').value;
+            if(msg.trim() === "") return showToast("يرجى كتابة رسالة أولاً", "error");
+            showToast("تم إرسال الرسالة للإدارة", "success");
+            document.getElementById('admin-message').value = "";
+        }
+
+        function requestLeave() {
+            const reason = document.getElementById('leave-reason').value;
+            if(reason.trim() === "") return showToast("يرجى كتابة السبب", "error");
+            showToast("تم رفع طلب الإجازة للموافقة", "success");
+            document.getElementById('leave-reason').value = "";
+        }
+
+        // --- Tab Switching Logic (SPA Simulation) ---
+        function switchTab(tabId, element) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-section');
+            tabs.forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+
+            // Show requested tab
+            const targetTab = document.getElementById('tab-' + tabId);
+            if(targetTab) {
+                targetTab.classList.remove('hidden');
+                targetTab.classList.add('block');
+            }
+
+            // Update Page Title
+            const titles = {
+                'dashboard': 'نظرة عامة',
+                'projects': 'مشاريعي',
+                'leaves': 'الإجازات والمغادرات',
+                'files': 'ملفات الشركة'
+            };
+            document.getElementById('page-title').innerText = titles[tabId] || 'نظرة عامة';
+
+            // Update active styles in sidebar
+            const navItems = document.querySelectorAll('.nav-item');
+            const inactiveClass = "nav-item flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl font-semibold transition";
+            const activeClass = "nav-item flex items-center gap-3 px-4 py-3 bg-tech-50 dark:bg-tech-900/30 text-tech-600 dark:text-tech-400 rounded-xl font-semibold transition";
+            
+            navItems.forEach(nav => {
+                nav.className = inactiveClass;
+            });
+
+            // Add active styling to the clicked item
+            if(element) {
+                element.className = activeClass;
+            }
+            // --- Logout Logic ---
+            function logout() {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.replace("/");
+}
+        }
+    </script>
+</body>
+</html>
